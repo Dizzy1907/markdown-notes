@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markdown Notes</title>
+<meta name="theme-color" content="#1f2328">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11/highlight.min.js"></script>
+<link id="hl-light" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11/styles/github.min.css">
+<link id="hl-dark" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11/styles/github-dark.min.css">
+<style>
+  :root { --bg: #f6f5f1; --panel: #fff; --side: #1f2328; --sidefg: #d1d7e0; --fg: #222; --muted: #6e7781; --border: #ddd; --accent: #2f81f7; --code: #f0f0f0; }
+  [data-theme=dark] { --bg: #0d1117; --panel: #161b22; --side: #010409; --fg: #e6edf3; --muted: #8b949e; --border: #30363d; --code: #1c2128; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; font: 15px/1.6 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+
+  aside { width: 250px; background: var(--side); color: var(--sidefg); display: flex; flex-direction: column; }
+  #new { margin: 12px 12px 8px; padding: 8px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; }
+  #search { margin: 0 12px 8px; padding: 6px 10px; border: 1px solid #30363d; border-radius: 6px; background: #0d1117; color: #e6edf3; }
+  #tags { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 12px 8px; }
+  #tags button { border: 1px solid #30363d; background: none; border-radius: 99px; padding: 0 8px; font-size: 12px; }
+  #tags button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #list { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; }
+  #list li { display: flex; align-items: center; }
+  #list li.active { background: #30363d; }
+  #list li.empty { padding: 8px 12px; opacity: .6; }
+  #list li button { background: none; border: 0; padding: 8px 12px; }
+  #list li .open { flex: 1; text-align: left; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #list li .del { opacity: .5; }
+  #list li .del:hover, #list li .del:focus { opacity: 1; color: #ff7b72; }
+  #list li .pin { padding: 8px 2px 8px 10px; opacity: .25; }
+  #list li .pin[aria-pressed=true], #list li .pin:hover, #list li .pin:focus { opacity: 1; }
+  .foot { display: flex; gap: 4px; padding: 8px; border-top: 1px solid #30363d; }
+  .foot button { flex: 1; border: 1px solid #30363d; background: none; border-radius: 6px; padding: 4px; font-size: 13px; }
+  #backup-menu { inset: auto auto 48px 8px; margin: 0; padding: 4px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: var(--fg); box-shadow: 0 8px 24px #0004; }
+  #backup-menu button { display: block; width: 100%; text-align: left; border: 0; background: none; border-radius: 4px; padding: 6px 10px; }
+  #backup-menu button:hover, #backup-menu button:focus { background: var(--code); }
+  #backup-menu small { display: block; color: var(--muted); }
+
+  main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  #toolbar { display: flex; flex-wrap: wrap; gap: 2px; padding: 6px 8px; border-bottom: 1px solid var(--border); background: var(--panel); }
+  #toolbar button { min-width: 32px; border: 0; background: none; border-radius: 4px; padding: 2px 8px; }
+  #toolbar button:hover, #toolbar button:focus { background: var(--code); }
+  #toolbar .sep { width: 1px; background: var(--border); margin: 2px 4px; }
+  #toolbar .right { margin-left: auto; display: flex; gap: 2px; }
+  #toolbar [aria-pressed=true] { background: var(--code); font-weight: 600; }
+  main[data-view=edit] #preview, main[data-view=preview] #editor,
+  main[data-view=preview] #toolbar [data-act], main[data-view=preview] #toolbar .sep { display: none; }
+  #toolbar select { border: 1px solid var(--border); background: var(--panel); color: var(--fg); border-radius: 4px; font: inherit; font-size: 13px; padding: 1px 4px; }
+  main:not([data-type=md]) #toolbar [data-act], main:not([data-type=md]) #toolbar .md-only,
+  main:not([data-type=code]) #lang { display: none; }
+  #preview pre.plain { white-space: pre-wrap; background: none; padding: 0; font: inherit; }
+  body.focus aside { display: none; }
+  #editor.drop { outline: 2px dashed var(--accent); outline-offset: -8px; }
+  #preview input[type=checkbox] { cursor: pointer; }
+  .panes { flex: 1; display: flex; min-height: 0; }
+  #editor, #preview { flex: 1; padding: 24px; overflow-y: auto; min-width: 0; }
+  #editor { flex: 0 0 var(--split, 50%); }
+  main[data-view=edit] #editor { flex: 1; }
+  #split { flex: 0 0 5px; cursor: col-resize; background: var(--border); touch-action: none; }
+  #split:hover, #split:focus-visible, #split.drag { background: var(--accent); outline: none; }
+  main[data-view=edit] #split, main[data-view=preview] #split { display: none; }
+  #editor { border: 0; resize: none; font: 14px/1.6 ui-monospace, monospace; background: var(--panel); color: var(--fg); outline: none; }
+  #preview pre { background: var(--code); padding: 12px; border-radius: 6px; overflow-x: auto; }
+  #preview pre code.hljs { background: none; padding: 0; }
+  #preview :not(pre) > code { background: var(--code); padding: 1px 4px; border-radius: 4px; }
+  #preview img { max-width: 100%; }
+  #preview li:has(> input) { list-style: none; margin-left: -1.2em; }
+  #preview a { color: var(--accent); }
+  #preview blockquote { margin: 0; padding-left: 12px; border-left: 3px solid var(--border); color: var(--muted); }
+  #preview table { border-collapse: collapse; }
+  #preview th, #preview td { border: 1px solid var(--border); padding: 4px 10px; }
+  #status { padding: 4px 12px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--border); background: var(--panel); }
+
+  @media (max-width: 700px) {
+    body { flex-direction: column; } aside { width: auto; max-height: 40vh; }
+    .panes { flex-direction: column; } #editor { flex: 1; border-bottom: 1px solid var(--border); } #split { display: none; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <button id="new" title="Alt+N">+ New note</button>
+  <input id="search" type="search" placeholder="Search…  (Ctrl+K)" aria-label="Search notes">
+  <div id="tags" aria-label="Filter by tag"></div>
+  <ul id="list"></ul>
+  <div class="foot">
+    <button id="theme"></button>
+    <button id="export" popovertarget="backup-menu" title="Download all notes">Backup ▾</button>
+    <button id="import" title="Import notes: backups, .md, .txt, code and other text files">Import</button>
+    <input id="file" type="file" multiple hidden>
+    <div id="backup-menu" popover>
+      <button data-backup="json">JSON <small>full backup, keeps images and pins</small></button>
+      <button data-backup="txt">Text .txt <small>plain, easy to read</small></button>
+      <button data-backup="md">Markdown .md <small>images included</small></button>
+    </div>
+  </div>
+</aside>
+<main>
+  <div id="toolbar" role="toolbar" aria-label="Formatting">
+    <select id="type" aria-label="Note format" title="Note format"></select>
+    <select id="lang" aria-label="Code language" title="Code language"></select>
+    <span class="sep"></span>
+    <button data-act="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+    <button data-act="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+    <button data-act="strike" title="Strikethrough"><s>S</s></button>
+    <button data-act="h" title="Heading">H</button>
+    <span class="sep md-only"></span>
+    <button data-act="ul" title="Bullet list">•</button>
+    <button data-act="ol" title="Numbered list">1.</button>
+    <button data-act="task" title="Task list">☐</button>
+    <button data-act="quote" title="Quote">❝</button>
+    <span class="sep md-only"></span>
+    <button data-act="link" title="Link">🔗</button>
+    <button data-act="code" title="Inline code">&lt;/&gt;</button>
+    <button data-act="codeblock" title="Code block">{ }</button>
+    <button data-act="table" title="Table">▦</button>
+    <button data-act="image" title="Insert image (or paste / drop one)">🖼</button>
+    <input id="imgfile" type="file" accept="image/*" hidden>
+    <span class="sep"></span>
+    <button id="download" title="Download this note"></button>
+    <span class="right">
+      <button data-view="edit" title="Editor only">Edit</button>
+      <button data-view="split" title="Editor and preview">Split</button>
+      <button data-view="preview" title="Preview only">Preview</button>
+      <button id="focus" title="Focus mode: hide sidebar (Ctrl+.)">⛶</button>
+    </span>
+  </div>
+  <div class="panes">
+    <textarea id="editor" aria-label="Note text" placeholder="# Title&#10;&#10;Write markdown here. Add #tags anywhere."></textarea>
+    <div id="split" role="separator" aria-orientation="vertical" aria-label="Resize editor and preview" aria-valuemin="15" aria-valuemax="85" tabindex="0" title="Drag to resize, double-click to reset"></div>
+    <article id="preview" aria-label="Preview"></article>
+  </div>
+  <div id="status" aria-live="polite"></div>
+</main>
+<script>
+const KEY = 'md-notes', THEME = 'md-theme', IMG = 'md-images', VIEW = 'md-view';
+const $ = id => document.getElementById(id);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const valid = a => Array.isArray(a) && a.every(n => n && typeof n.text === 'string');
+const WELCOME = '# Welcome\n\nWrite **markdown** on the left. #start\n\n- [x] Notes save in your browser\n- [ ] Add `#tags` anywhere, filter them in the sidebar\n- [ ] Press **Ctrl+K** to search, **Alt+N** for a new note\n- [ ] Switch a note to plain text, code, HTML or CSV with the menu at top left\n\n```js\nconsole.log("code gets colors");\n```\n\n> Use **Backup** often. Clearing browser data deletes notes.';
+
+let notes;
+try { notes = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { notes = null; }
+if (!valid(notes)) { localStorage.setItem(KEY + '-corrupt', localStorage.getItem(KEY)); notes = []; } // keep bad data, never silently wipe it
+notes.forEach(n => { n.id ??= uid(); n.updated ??= Date.now(); });
+if (!notes.length) notes.push({ id: uid(), text: WELCOME, updated: Date.now() });
+let current = notes[0].id, query = '', tag = null;
+let images = {};
+try { images = JSON.parse(localStorage.getItem(IMG) || '{}') || {}; } catch {}
+
+// localStorage holds ~5 MB; on overflow, warn instead of losing the edit silently
+function store(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; }
+}
+let saved = true;
+const save = () => (saved = store(KEY, notes));
+// notes reference images as ![](img:id); swap in the real data URL for preview and .md export
+const withImages = text => text.replace(/\]\(img:(\w+)\)/g, (m, id) => images[id] ? `](${images[id]})` : m);
+const TASK = /^(\s*(?:[-*+]|\d+[.)])\s+)\[([ xX])\]/gm;
+// shortcut: counts task-like lines inside code blocks too, so a click could tick the wrong box there
+const toggleTask = (text, i) => { let k = 0; return text.replace(TASK, (m, pre, mark) => k++ === i ? `${pre}[${mark === ' ' ? 'x' : ' '}]` : m); };
+console.assert(toggleTask('- [ ] a\n* [x] b', 1) === '- [ ] a\n* [ ] b', 'toggleTask');
+const note = () => notes.find(n => n.id === current);
+const FORMATS = { md: 'Markdown', txt: 'Plain text', code: 'Code', html: 'HTML', csv: 'CSV table' };
+const typeOf = n => FORMATS[n.type] ? n.type : 'md'; // old notes have no type: markdown
+const title = n => n.name || n.text.split('\n')[0].replace(/^#+\s*/, '').trim() || 'Untitled';
+// shortcut: also matches #words inside code blocks, fine for notes
+const tagsOf = text => [...new Set([...text.matchAll(/(?:^|\s)#([\w-]+)/g)].map(m => m[1].toLowerCase()))];
+console.assert(tagsOf('# Head\nhi #Work and #work #a-b').join() === 'work,a-b', 'tagsOf');
+const noteTags = n => ['md', 'txt'].includes(typeOf(n)) ? tagsOf(n.text) : []; // no #include tags from C code
+// fence longer than any backtick run inside, so code containing ``` stays intact
+const fenced = (text, lang = '') => {
+  const f = '`'.repeat(Math.max(3, ...(text.match(/`+/g) || []).map(s => s.length + 1)));
+  return `${f}${lang}\n${text.replace(/\n$/, '')}\n${f}\n`;
+};
+function parseCSV(text) {
+  text = text.replace(/\r\n?/g, '\n');
+  const first = text.split('\n')[0];
+  const d = [',', ';', '\t'].reduce((a, b) => first.split(b).length > first.split(a).length ? b : a); // guess delimiter
+  const rows = [[]]; let f = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"' && text[i + 1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; }
+    else if (c === '"') q = true;
+    else if (c === d) { rows.at(-1).push(f); f = ''; }
+    else if (c === '\n') { rows.at(-1).push(f); f = ''; rows.push([]); }
+    else f += c;
+  }
+  rows.at(-1).push(f);
+  return rows.filter(r => r.some(x => x.trim()));
+}
+console.assert(JSON.stringify(parseCSV('a,"b,""c"""\r\n1,2\n')) === '[["a","b,\\"c\\""],["1","2"]]', 'csv');
+console.assert(JSON.stringify(parseCSV('a;b\n1;2')) === '[["a","b"],["1","2"]]', 'csv ;');
+
+const visible = () => notes
+  .filter(n => (!query || n.text.toLowerCase().includes(query)) && (!tag || noteTags(n).includes(tag)))
+  .sort((a, b) => (!!b.pinned - !!a.pinned) || b.updated - a.updated);
+
+function renderList() {
+  const all = [...new Set(notes.flatMap(noteTags))].sort();
+  if (tag && !all.includes(tag)) tag = null;
+  $('tags').replaceChildren(...all.map(t => {
+    const b = document.createElement('button');
+    b.textContent = '#' + t;
+    b.setAttribute('aria-pressed', t === tag);
+    b.onclick = () => { tag = t === tag ? null : t; renderList(); };
+    return b;
+  }));
+  const vis = visible();
+  if (!vis.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'No notes match'; $('list').replaceChildren(li); return; }
+  $('list').replaceChildren(...vis.map(n => {
+    const li = document.createElement('li');
+    li.className = n.id === current ? 'active' : '';
+    const open = document.createElement('button');
+    open.className = 'open';
+    open.textContent = title(n);
+    open.onclick = () => { current = n.id; renderAll(); };
+    const pin = document.createElement('button');
+    pin.className = 'pin';
+    pin.textContent = '📌';
+    pin.setAttribute('aria-label', 'Pin ' + title(n));
+    pin.setAttribute('aria-pressed', !!n.pinned);
+    pin.onclick = () => { n.pinned = !n.pinned; save(); renderList(); };
+    const del = document.createElement('button');
+    del.className = 'del';
+    del.textContent = '×';
+    del.setAttribute('aria-label', 'Delete ' + title(n));
+    del.onclick = () => {
+      if (!confirm(`Delete "${title(n)}"?`)) return;
+      notes = notes.filter(x => x.id !== n.id);
+      if (!notes.length) notes.push({ id: uid(), text: '', updated: Date.now() });
+      if (n.id === current) current = visible()[0]?.id ?? notes[0].id;
+      const used = notes.map(x => x.text).join('\n'); // drop images no note uses anymore
+      for (const id in images) if (!used.includes('img:' + id)) delete images[id];
+      store(IMG, images); save(); renderAll();
+    };
+    li.append(pin, open, del);
+    return li;
+  }));
+}
+
+function renderPreview() {
+  const n = note(), text = n.text, type = typeOf(n), pv = $('preview');
+  if (type === 'md') pv.innerHTML = DOMPurify.sanitize(marked.parse(withImages(text)));
+  else if (type === 'html') pv.innerHTML = DOMPurify.sanitize(text);
+  else if (type === 'csv') {
+    const table = document.createElement('table');
+    parseCSV(text).forEach((row, i) => {
+      const tr = table.insertRow();
+      row.forEach(cell => { const c = document.createElement(i ? 'td' : 'th'); c.textContent = cell; tr.append(c); });
+    });
+    pv.replaceChildren(table);
+  } else { // txt and code: show as-is
+    const pre = document.createElement('pre'), code = document.createElement('code');
+    code.textContent = text;
+    if (type === 'txt') pre.className = 'plain';
+    else if (n.lang && hljs.getLanguage(n.lang)) code.className = 'language-' + n.lang; // no class = auto-detect
+    pre.append(code); pv.replaceChildren(pre);
+  }
+  if (type !== 'txt') pv.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+  if (type === 'md') pv.querySelectorAll('input[type=checkbox]').forEach((cb, i) => {
+    cb.disabled = false;
+    cb.onchange = () => setText(toggleTask(note().text, i));
+  });
+  const words = text.split(/\s+/).filter(Boolean).length;
+  $('status').textContent = `${FORMATS[type]} · ${words} words · ${Math.max(1, Math.ceil(words / 200))} min read · ${text.length} chars · `
+    + (saved ? 'saved' : '⚠ NOT SAVED, storage full! Click Backup, then delete notes or images.');
+}
+function setText(text) {
+  note().text = text; note().updated = Date.now();
+  if ($('editor').value !== text) $('editor').value = text;
+  save(); renderPreview(); renderList();
+}
+function renderAll() {
+  const n = note(), type = typeOf(n);
+  $('editor').value = n.text;
+  $('editor').spellcheck = type === 'md' || type === 'txt';
+  document.querySelector('main').dataset.type = type;
+  $('type').value = type;
+  if (n.lang && ![...$('lang').options].some(o => o.value === n.lang)) $('lang').append(new Option(n.lang, n.lang));
+  $('lang').value = n.lang || '';
+  $('download').textContent = '⬇ .' + extOf(n);
+  renderPreview(); renderList();
+}
+
+// --- formats
+$('type').append(...Object.entries(FORMATS).map(([v, label]) => new Option(label, v)));
+$('lang').append(new Option('Auto-detect', ''), ...hljs.listLanguages().sort().map(l => new Option(l, l)));
+$('type').onchange = e => { note().type = e.target.value; note().updated = Date.now(); save(); renderAll(); };
+$('lang').onchange = e => { note().lang = e.target.value; save(); renderAll(); };
+
+function newNote() {
+  query = ''; tag = null; $('search').value = '';
+  notes.push({ id: uid(), text: '', updated: Date.now() });
+  current = notes.at(-1).id; save(); renderAll(); $('editor').focus();
+}
+
+// --- editing helpers: execCommand keeps Ctrl+Z working, setRangeText is the fallback
+function insert(text, selFrom, selTo) {
+  const ed = $('editor'), s = ed.selectionStart;
+  ed.focus();
+  if (!document.execCommand('insertText', false, text)) { ed.setRangeText(text); ed.dispatchEvent(new Event('input')); }
+  ed.setSelectionRange(s + selFrom, s + selTo);
+}
+function wrap(before, after, placeholder) {
+  const ed = $('editor'), sel = ed.value.slice(ed.selectionStart, ed.selectionEnd) || placeholder;
+  insert(before + sel + after, before.length, before.length + sel.length);
+}
+function prefix(p) {
+  const ed = $('editor'), v = ed.value;
+  const s = v.lastIndexOf('\n', ed.selectionStart - 1) + 1;
+  let e = v.indexOf('\n', ed.selectionEnd); if (e < 0) e = v.length;
+  ed.setSelectionRange(s, e);
+  const out = v.slice(s, e).split('\n').map(l => p + l).join('\n');
+  insert(out, out.length, out.length);
+}
+const actions = {
+  bold: () => wrap('**', '**', 'bold'), italic: () => wrap('*', '*', 'italic'), strike: () => wrap('~~', '~~', 'text'),
+  code: () => wrap('`', '`', 'code'), link: () => wrap('[', '](https://)', 'link text'),
+  codeblock: () => wrap('\n```\n', '\n```\n', 'code'),
+  h: () => prefix('## '), ul: () => prefix('- '), ol: () => prefix('1. '), task: () => prefix('- [ ] '), quote: () => prefix('> '),
+  table: () => insert('\n| Col | Col |\n| --- | --- |\n| a | b |\n', 3, 6),
+  image: () => $('imgfile').click(),
+};
+$('toolbar').onclick = e => {
+  const b = e.target.closest('[data-act]'), v = e.target.closest('[data-view]');
+  if (b) actions[b.dataset.act]();
+  if (v) setView(v.dataset.view);
+};
+
+// --- images: shrink, store once, reference by id so the editor text stays short
+async function addImage(file) {
+  if (!file.type.startsWith('image/')) return;
+  const bmp = await createImageBitmap(file), scale = Math.min(1, 1200 / bmp.width);
+  const c = Object.assign(document.createElement('canvas'), { width: bmp.width * scale, height: bmp.height * scale });
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const id = uid();
+  images[id] = c.toDataURL('image/webp', 0.8);
+  if (!store(IMG, images)) { delete images[id]; alert('Storage full: image not added.'); return; }
+  const ed = $('editor'), nl = ed.selectionStart && ed.value[ed.selectionStart - 1] !== '\n' ? '\n' : '';
+  insert(`${nl}![${file.name.replace(/[[\]]/g, '') || 'image'}](img:${id})\n`, 0, 0);
+}
+const imageFiles = list => typeOf(note()) !== 'md' ? [] : [...(list || [])].filter(f => f.type.startsWith('image/')); // image syntax is markdown-only
+$('imgfile').onchange = async e => { for (const f of imageFiles(e.target.files)) await addImage(f); e.target.value = ''; };
+$('editor').onpaste = async e => {
+  const files = imageFiles(e.clipboardData?.files);
+  if (!files.length) return;
+  e.preventDefault();
+  for (const f of files) await addImage(f);
+};
+$('editor').ondragover = e => { e.preventDefault(); $('editor').classList.add('drop'); };
+$('editor').ondragleave = () => $('editor').classList.remove('drop');
+$('editor').ondrop = async e => {
+  $('editor').classList.remove('drop');
+  const files = imageFiles(e.dataTransfer?.files);
+  if (!files.length) return;
+  e.preventDefault();
+  for (const f of files) await addImage(f);
+};
+
+// --- view modes
+function setView(v) {
+  document.querySelector('main').dataset.view = v;
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === v));
+  localStorage.setItem(VIEW, v);
+}
+setView(localStorage.getItem(VIEW) || 'split');
+// --- draggable divider between editor and preview (mouse, touch, arrow keys)
+let splitPct = 50;
+function setSplit(pct) {
+  splitPct = Math.min(85, Math.max(15, pct));
+  document.querySelector('.panes').style.setProperty('--split', splitPct + '%');
+  $('split').setAttribute('aria-valuenow', Math.round(splitPct));
+  localStorage.setItem('md-split', splitPct);
+}
+$('split').onpointerdown = e => { e.preventDefault(); $('split').setPointerCapture(e.pointerId); $('split').classList.add('drag'); };
+$('split').onpointermove = e => {
+  if (!$('split').hasPointerCapture(e.pointerId)) return;
+  const r = document.querySelector('.panes').getBoundingClientRect();
+  setSplit((e.clientX - r.left) / r.width * 100);
+};
+$('split').onpointerup = $('split').onpointercancel = () => $('split').classList.remove('drag');
+$('split').onkeydown = e => { const d = { ArrowLeft: -5, ArrowRight: 5 }[e.key]; if (d) { e.preventDefault(); setSplit(splitPct + d); } };
+$('split').ondblclick = () => setSplit(50);
+setSplit(Number(localStorage.getItem('md-split')) || 50);
+
+const toggleFocus =() => $('focus').setAttribute('aria-pressed', document.body.classList.toggle('focus'));
+$('focus').onclick = toggleFocus;
+$('editor').onscroll = () => { // keep preview at the same spot as the editor
+  const ed = $('editor'), pv = $('preview');
+  pv.scrollTop = ed.scrollTop / (ed.scrollHeight - ed.clientHeight || 1) * (pv.scrollHeight - pv.clientHeight);
+};
+
+// --- files
+function download(name, content, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([content], { type }));
+  a.download = name; a.click(); URL.revokeObjectURL(a.href);
+}
+const NOTE_BREAK = '\n\n=== NOTE BREAK ===\n\n'; // .txt/.md backups put this between notes; import splits on it
+const EXT_TYPE = { md: 'md', markdown: 'md', mdown: 'md', mkd: 'md', txt: 'txt', text: 'txt', log: 'txt', rtf: 'txt',
+  html: 'html', htm: 'html', csv: 'csv', tsv: 'csv' };
+// code file extension -> highlight.js language (anything else imports as code with auto-detect)
+const CODE = { js: 'javascript', mjs: 'javascript', cjs: 'javascript', jsx: 'javascript', ts: 'typescript', tsx: 'typescript',
+  json: 'json', py: 'python', java: 'java', kt: 'kotlin', c: 'c', h: 'c', cpp: 'cpp', hpp: 'cpp', cs: 'csharp', go: 'go',
+  rs: 'rust', rb: 'ruby', php: 'php', swift: 'swift', lua: 'lua', r: 'r', sh: 'bash', bash: 'bash', ps1: 'powershell',
+  bat: 'dos', cmd: 'dos', css: 'css', scss: 'scss', less: 'less', xml: 'xml', svg: 'xml', vue: 'xml', svelte: 'xml',
+  yaml: 'yaml', yml: 'yaml', toml: 'ini', ini: 'ini', cfg: 'ini', conf: 'ini', env: 'bash', sql: 'sql', tex: 'latex' };
+$('file').accept = ['text/*', ...[...Object.keys(EXT_TYPE), ...Object.keys(CODE)].map(x => '.' + x)].join(',');
+function fileToNotes(name, text) {
+  if (text.includes('=== NOTE BREAK ===')) // one of our own .txt/.md backups
+    return text.split(/\n*=== NOTE BREAK ===\n*/).filter(t => t.trim()).map(t => ({ text: t }));
+  const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
+  const type = EXT_TYPE[ext] || 'code';
+  if (type === 'md' || type === 'txt') return [{ text, type }];
+  return [{ text, type, name, ...(type === 'code' && { lang: CODE[ext] || '' }) }];
+}
+console.assert(fileToNotes('a.txt', 'one' + NOTE_BREAK + 'two').map(n => n.text).join('|') === 'one|two', 'split');
+console.assert(fileToNotes('x.py', 'p')[0].lang === 'python' && fileToNotes('d.csv', 'a')[0].type === 'csv', 'types');
+
+const fileName = n => title(n).replace(/\.\w+$/, '').replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'note';
+const extOf = n => typeOf(n) !== 'code' ? typeOf(n)
+  : n.name?.match(/\.(\w+)$/)?.[1] || Object.keys(CODE).find(k => CODE[k] === n.lang) || 'txt';
+// every format as markdown, for the .md download and .md backup
+const toMarkdown = n => ({ md: () => withImages(n.text), code: () => fenced(n.text, n.lang), csv: () => fenced(n.text, 'csv') })[typeOf(n)]?.() ?? n.text;
+$('download').onclick = () => {
+  const n = note(), ext = extOf(n);
+  download(`${fileName(n)}.${ext}`, typeOf(n) === 'md' ? withImages(n.text) : n.text, ext === 'html' ? 'text/html' : 'text/plain');
+};
+
+$('backup-menu').onclick = e => {
+  const kind = e.target.closest('[data-backup]')?.dataset.backup;
+  if (!kind) return;
+  const name = `notes-backup-${new Date().toISOString().slice(0, 10)}.${kind}`;
+  if (kind === 'json') download(name, JSON.stringify({ notes, images }, null, 2), 'application/json');
+  else if (kind === 'md') download(name, notes.map(toMarkdown).join(NOTE_BREAK), 'text/markdown');
+  else download(name, notes.map(n => n.text.replace(/!\[([^\]]*)\]\(img:\w+\)/g, '[image: $1]')).join(NOTE_BREAK), 'text/plain');
+  $('backup-menu').hidePopover();
+};
+$('import').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  let added = 0;
+  for (const f of e.target.files) {
+    const text = await f.text();
+    if (text.includes('\0')) { alert(`${f.name}: not a text file, skipped`); continue; }
+    let data = null;
+    if (/\.json$/i.test(f.name)) try { data = JSON.parse(text); } catch {}
+    const list = Array.isArray(data) ? data : data?.notes; // old backups are a bare array
+    if (!valid(list)) { // any other text: plain notes or a code block
+      for (const n of fileToNotes(f.name, text)) { notes.push({ id: uid(), updated: Date.now(), ...n }); added++; }
+      continue;
+    }
+    for (const [id, url] of Object.entries(data.images || {}))
+      if (/^\w+$/.test(id) && typeof url === 'string' && url.startsWith('data:image/')) images[id] = url;
+    if (!store(IMG, images)) alert('Storage full: some images not imported.');
+    for (const n of list) {
+      const old = notes.find(x => x.id === n.id);
+      const item = { id: n.id ?? uid(), text: n.text, updated: Number(n.updated) || Date.now(), pinned: !!n.pinned,
+        type: FORMATS[n.type] ? n.type : 'md', lang: typeof n.lang === 'string' ? n.lang : '', name: typeof n.name === 'string' ? n.name : '' };
+      if (!old) { notes.push(item); added++; }
+      else if (item.updated > old.updated) { Object.assign(old, item); added++; } // newer copy wins
+    }
+  }
+  e.target.value = '';
+  save(); renderAll();
+  $('status').textContent = `Imported ${added} note(s)`;
+};
+
+// --- theme
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  $('hl-light').disabled = t === 'dark'; $('hl-dark').disabled = t !== 'dark';
+  $('theme').textContent = t === 'dark' ? '☀ Light' : '☾ Dark';
+  localStorage.setItem(THEME, t);
+}
+$('theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+setTheme(localStorage.getItem(THEME) || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+// --- events
+$('editor').oninput = e => setText(e.target.value);
+$('new').onclick = newNote;
+$('search').oninput = e => { query = e.target.value.trim().toLowerCase(); renderList(); };
+$('search').onkeydown = e => {
+  if (e.key === 'Enter' && visible()[0]) { current = visible()[0].id; renderAll(); $('editor').focus(); }
+  if (e.key === 'Escape') { e.target.value = ''; query = ''; renderList(); }
+};
+document.onkeydown = e => {
+  const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (mod && k === 'k') { e.preventDefault(); $('search').focus(); $('search').select(); }
+  else if (e.altKey && k === 'n') { e.preventDefault(); newNote(); }
+  else if (mod && k === '.') { e.preventDefault(); toggleFocus(); }
+  else if (mod && e.target.id === 'editor' && (k === 'b' || k === 'i')) { e.preventDefault(); actions[k === 'b' ? 'bold' : 'italic'](); }
+};
+
+renderAll();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
