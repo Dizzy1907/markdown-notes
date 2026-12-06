@@ -1,9 +1,10 @@
 // Network first, cache as fallback: online you always get the newest version, offline the last one seen.
-const CACHE = 'md-notes-v1';
+const CACHE = 'md-notes-v2';
+const PRECACHE = /*__PRECACHE__*/['./'];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'manifest.json', 'icon.svg', 'icon-192.png'])));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)));
 });
 
 self.addEventListener('activate', e => e.waitUntil(
