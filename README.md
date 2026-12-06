@@ -33,21 +33,21 @@ TypeScript (strict), Vite, Vitest, ESLint + Prettier, GitHub Actions. Runtime li
 
 Pure logic is unit-tested (`tests/`); the DOM layer is thin.
 
-| Module | Role |
-| --- | --- |
-| `src/types.ts` | Shared types (`Note`, `NoteType`, `Images`) |
-| `src/notes.ts` | Note helpers: formats, titles, tags, filtering, task toggling |
-| `src/formats.ts` | CSV parsing, language and extension tables, Markdown conversion |
-| `src/images.ts` | Image reference expansion, unused-image detection, downscaling helpers |
-| `src/importExport.ts` | Backup build/parse/merge, file-to-note import |
-| `src/storage.ts` | localStorage keys, load/save with a safe key-value interface |
-| `src/state.ts` | Shared app state and DOM lookup |
-| `src/render.ts` | Sidebar list and preview rendering (sanitized) |
-| `src/editor.ts` | Editor actions: new note, toolbar, images |
-| `src/ui.ts` | Views, theme, shortcuts, focus mode |
-| `src/files.ts` | Download, import and backup flows |
-| `src/main.ts` | Entry point and service worker registration |
-| `public/sw.js` | Offline service worker; the precache list is injected at build time by the `precacheList()` plugin in `vite.config.ts` |
+| Module                | Role                                                                                                                   |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `src/types.ts`        | Shared types (`Note`, `NoteType`, `Images`)                                                                            |
+| `src/notes.ts`        | Note helpers: formats, titles, tags, filtering, task toggling                                                          |
+| `src/formats.ts`      | CSV parsing, language and extension tables, Markdown conversion                                                        |
+| `src/images.ts`       | Image reference expansion, unused-image detection, downscaling helpers                                                 |
+| `src/importExport.ts` | Backup build/parse/merge, file-to-note import                                                                          |
+| `src/storage.ts`      | localStorage keys, load/save with a safe key-value interface                                                           |
+| `src/state.ts`        | Shared app state and DOM lookup                                                                                        |
+| `src/render.ts`       | Sidebar list and preview rendering (sanitized)                                                                         |
+| `src/editor.ts`       | Editor actions: new note, toolbar, images                                                                              |
+| `src/ui.ts`           | Views, theme, shortcuts, focus mode                                                                                    |
+| `src/files.ts`        | Download, import and backup flows                                                                                      |
+| `src/main.ts`         | Entry point and service worker registration                                                                            |
+| `public/sw.js`        | Offline service worker; the precache list is injected at build time by the `precacheList()` plugin in `vite.config.ts` |
 
 ## Getting started
 
@@ -64,12 +64,12 @@ Also: `npm test`, `npm run lint`, `npm run typecheck`, `npm run format`, `npm ru
 
 ## Shortcuts
 
-| Key | Action |
-| --- | --- |
-| Ctrl+B / Ctrl+I | Bold / italic |
-| Ctrl+K | Search notes (Enter opens first match, Esc clears) |
-| Alt+N | New note |
-| Ctrl+. | Focus mode (hide sidebar) |
+| Key             | Action                                             |
+| --------------- | -------------------------------------------------- |
+| Ctrl+B / Ctrl+I | Bold / italic                                      |
+| Ctrl+K          | Search notes (Enter opens first match, Esc clears) |
+| Alt+N           | New note                                           |
+| Ctrl+.          | Focus mode (hide sidebar)                          |
 
 ## Privacy
 

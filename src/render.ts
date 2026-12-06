@@ -77,7 +77,8 @@ export function renderPreview(): void {
     text = n.text,
     type = typeOf(n),
     pv = $('preview');
-  if (type === 'md') pv.innerHTML = DOMPurify.sanitize(marked.parse(withImages(text, state.images), { async: false }) as string);
+  if (type === 'md')
+    pv.innerHTML = DOMPurify.sanitize(marked.parse(withImages(text, state.images), { async: false }) as string);
   else if (type === 'html') pv.innerHTML = DOMPurify.sanitize(text);
   else if (type === 'csv') {
     const table = document.createElement('table');

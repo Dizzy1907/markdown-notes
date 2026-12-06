@@ -33,7 +33,9 @@ describe('importExport', () => {
     const bk = (o: object) => parseBackup(JSON.stringify([{ text: 'x', ...o }]))!;
     expect(mergeBackup(notes, {}, bk({ id: 'a', updated: 5 }))).toBe(0);
     expect(notes[0]?.text).toBe('t');
-    expect(mergeBackup(notes, {}, bk({ id: 'a', updated: 20, pinned: 1, type: 'code', lang: 'go', name: 'f.go' }))).toBe(1);
+    expect(
+      mergeBackup(notes, {}, bk({ id: 'a', updated: 20, pinned: 1, type: 'code', lang: 'go', name: 'f.go' })),
+    ).toBe(1);
     expect(notes[0]).toEqual({ id: 'a', text: 'x', updated: 20, pinned: true, type: 'code', lang: 'go', name: 'f.go' });
     expect(mergeBackup(notes, {}, bk({ id: 'b', updated: 1, type: 'bogus', lang: 3 }))).toBe(1);
     expect(notes[1]).toMatchObject({ id: 'b', type: 'md', lang: '', name: '', pinned: false });
@@ -51,7 +53,10 @@ describe('importExport', () => {
   });
   it('buildBackup', () => {
     const notes = [n({ text: 'x ![pic](img:k)' }), n({ id: 'b', text: 'y' })];
-    expect(buildBackup('txt', notes, { k: png })).toEqual({ content: 'x [image: pic]' + NOTE_BREAK + 'y', mime: 'text/plain' });
+    expect(buildBackup('txt', notes, { k: png })).toEqual({
+      content: 'x [image: pic]' + NOTE_BREAK + 'y',
+      mime: 'text/plain',
+    });
     expect(buildBackup('md', notes, { k: png }).content).toContain(`![pic](${png})`);
     const j = buildBackup('json', notes, { k: png });
     expect(j.mime).toBe('application/json');

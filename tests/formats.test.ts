@@ -6,9 +6,18 @@ const n = (o: Partial<Note> = {}): Note => ({ id: 1, text: '', updated: 0, ...o 
 
 describe('formats', () => {
   it('parseCSV handles quotes, CRLF and guessed delimiters', () => {
-    expect(parseCSV('a,"b,""c"""\r\n1,2\n')).toEqual([['a', 'b,"c"'], ['1', '2']]);
-    expect(parseCSV('a;b\n1;2')).toEqual([['a', 'b'], ['1', '2']]);
-    expect(parseCSV('a\tb\n\n1\t2')).toEqual([['a', 'b'], ['1', '2']]);
+    expect(parseCSV('a,"b,""c"""\r\n1,2\n')).toEqual([
+      ['a', 'b,"c"'],
+      ['1', '2'],
+    ]);
+    expect(parseCSV('a;b\n1;2')).toEqual([
+      ['a', 'b'],
+      ['1', '2'],
+    ]);
+    expect(parseCSV('a\tb\n\n1\t2')).toEqual([
+      ['a', 'b'],
+      ['1', '2'],
+    ]);
   });
   it('fenced', () => {
     expect(fenced('print(1)', 'python')).toBe('```python\nprint(1)\n```\n');

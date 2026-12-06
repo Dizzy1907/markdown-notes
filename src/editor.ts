@@ -87,7 +87,13 @@ const imageFiles = (list: FileList | null | undefined): File[] =>
 export function initEditor(): void {
   const ed = editor();
   $('type').append(...Object.entries(FORMATS).map(([v, label]) => new Option(label, v)));
-  $('lang').append(new Option('Auto-detect', ''), ...hljs.listLanguages().sort().map((l) => new Option(l, l)));
+  $('lang').append(
+    new Option('Auto-detect', ''),
+    ...hljs
+      .listLanguages()
+      .sort()
+      .map((l) => new Option(l, l)),
+  );
   $('type').onchange = (e) => {
     note().type = (e.target as HTMLSelectElement).value as NoteType;
     note().updated = Date.now();

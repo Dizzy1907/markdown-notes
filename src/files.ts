@@ -20,11 +20,16 @@ export function initFiles(): void {
   $('download').onclick = () => {
     const n = note(),
       ext = extOf(n);
-    download(`${fileName(n)}.${ext}`, typeOf(n) === 'md' ? withImages(n.text, state.images) : n.text, ext === 'html' ? 'text/html' : 'text/plain');
+    download(
+      `${fileName(n)}.${ext}`,
+      typeOf(n) === 'md' ? withImages(n.text, state.images) : n.text,
+      ext === 'html' ? 'text/html' : 'text/plain',
+    );
   };
 
   $('backup-menu').onclick = (e) => {
-    const kind = (e.target as HTMLElement).closest<HTMLElement>('[data-backup]')?.dataset.backup as 'json' | 'txt' | 'md' | undefined;
+    const kind = (e.target as HTMLElement).closest<HTMLElement>('[data-backup]')?.dataset.backup as
+      'json' | 'txt' | 'md' | undefined;
     if (!kind) return;
     const { content, mime } = buildBackup(kind, state.notes, state.images);
     download(`notes-backup-${new Date().toISOString().slice(0, 10)}.${kind}`, content, mime);

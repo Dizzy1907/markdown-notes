@@ -38,21 +38,73 @@ export function parseCSV(text: string): string[][] {
 }
 
 export const EXT_TYPE: Record<string, NoteType> = {
-  md: 'md', markdown: 'md', mdown: 'md', mkd: 'md', txt: 'txt', text: 'txt', log: 'txt', rtf: 'txt',
-  html: 'html', htm: 'html', csv: 'csv', tsv: 'csv',
+  md: 'md',
+  markdown: 'md',
+  mdown: 'md',
+  mkd: 'md',
+  txt: 'txt',
+  text: 'txt',
+  log: 'txt',
+  rtf: 'txt',
+  html: 'html',
+  htm: 'html',
+  csv: 'csv',
+  tsv: 'csv',
 };
 
 // code file extension -> highlight.js language (anything else imports as code with auto-detect)
 export const CODE: Record<string, string> = {
-  js: 'javascript', mjs: 'javascript', cjs: 'javascript', jsx: 'javascript', ts: 'typescript', tsx: 'typescript',
-  json: 'json', py: 'python', java: 'java', kt: 'kotlin', c: 'c', h: 'c', cpp: 'cpp', hpp: 'cpp', cs: 'csharp', go: 'go',
-  rs: 'rust', rb: 'ruby', php: 'php', swift: 'swift', lua: 'lua', r: 'r', sh: 'bash', bash: 'bash', ps1: 'powershell',
-  bat: 'dos', cmd: 'dos', css: 'css', scss: 'scss', less: 'less', xml: 'xml', svg: 'xml', vue: 'xml', svelte: 'xml',
-  yaml: 'yaml', yml: 'yaml', toml: 'ini', ini: 'ini', cfg: 'ini', conf: 'ini', env: 'bash', sql: 'sql', tex: 'latex',
+  js: 'javascript',
+  mjs: 'javascript',
+  cjs: 'javascript',
+  jsx: 'javascript',
+  ts: 'typescript',
+  tsx: 'typescript',
+  json: 'json',
+  py: 'python',
+  java: 'java',
+  kt: 'kotlin',
+  c: 'c',
+  h: 'c',
+  cpp: 'cpp',
+  hpp: 'cpp',
+  cs: 'csharp',
+  go: 'go',
+  rs: 'rust',
+  rb: 'ruby',
+  php: 'php',
+  swift: 'swift',
+  lua: 'lua',
+  r: 'r',
+  sh: 'bash',
+  bash: 'bash',
+  ps1: 'powershell',
+  bat: 'dos',
+  cmd: 'dos',
+  css: 'css',
+  scss: 'scss',
+  less: 'less',
+  xml: 'xml',
+  svg: 'xml',
+  vue: 'xml',
+  svelte: 'xml',
+  yaml: 'yaml',
+  yml: 'yaml',
+  toml: 'ini',
+  ini: 'ini',
+  cfg: 'ini',
+  conf: 'ini',
+  env: 'bash',
+  sql: 'sql',
+  tex: 'latex',
 };
 
 export const fileName = (n: Note): string =>
-  title(n).replace(/\.\w+$/, '').replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'note';
+  title(n)
+    .replace(/\.\w+$/, '')
+    .replace(/[^\w-]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 50) || 'note';
 
 export const extOf = (n: Note): string =>
   typeOf(n) !== 'code'
@@ -61,8 +113,10 @@ export const extOf = (n: Note): string =>
 
 // every format as markdown, for the .md download and .md backup
 export const toMarkdown = (n: Note, images: Images): string =>
-  ({
-    md: () => withImages(n.text, images),
-    code: () => fenced(n.text, n.lang),
-    csv: () => fenced(n.text, 'csv'),
-  } as Partial<Record<NoteType, () => string>>)[typeOf(n)]?.() ?? n.text;
+  (
+    ({
+      md: () => withImages(n.text, images),
+      code: () => fenced(n.text, n.lang),
+      csv: () => fenced(n.text, 'csv'),
+    }) as Partial<Record<NoteType, () => string>>
+  )[typeOf(n)]?.() ?? n.text;

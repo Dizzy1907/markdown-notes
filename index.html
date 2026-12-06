@@ -1,69 +1,82 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Markdown Notes</title>
-<meta name="theme-color" content="#1f2328">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg">
-<link rel="apple-touch-icon" href="icon-192.png">
-</head>
-<body>
-<aside>
-  <button id="new" title="Alt+N">+ New note</button>
-  <input id="search" type="search" placeholder="Search…  (Ctrl+K)" aria-label="Search notes">
-  <div id="tags" aria-label="Filter by tag"></div>
-  <ul id="list"></ul>
-  <div class="foot">
-    <button id="theme"></button>
-    <button id="export" popovertarget="backup-menu" title="Download all notes">Backup ▾</button>
-    <button id="import" title="Import notes: backups, .md, .txt, code and other text files">Import</button>
-    <input id="file" type="file" multiple hidden>
-    <div id="backup-menu" popover>
-      <button data-backup="json">JSON <small>full backup, keeps images and pins</small></button>
-      <button data-backup="txt">Text .txt <small>plain, easy to read</small></button>
-      <button data-backup="md">Markdown .md <small>images included</small></button>
-    </div>
-  </div>
-</aside>
-<main>
-  <div id="toolbar" role="toolbar" aria-label="Formatting">
-    <select id="type" aria-label="Note format" title="Note format"></select>
-    <select id="lang" aria-label="Code language" title="Code language"></select>
-    <span class="sep"></span>
-    <button data-act="bold" title="Bold (Ctrl+B)"><b>B</b></button>
-    <button data-act="italic" title="Italic (Ctrl+I)"><i>I</i></button>
-    <button data-act="strike" title="Strikethrough"><s>S</s></button>
-    <button data-act="h" title="Heading">H</button>
-    <span class="sep md-only"></span>
-    <button data-act="ul" title="Bullet list">•</button>
-    <button data-act="ol" title="Numbered list">1.</button>
-    <button data-act="task" title="Task list">☐</button>
-    <button data-act="quote" title="Quote">❝</button>
-    <span class="sep md-only"></span>
-    <button data-act="link" title="Link">🔗</button>
-    <button data-act="code" title="Inline code">&lt;/&gt;</button>
-    <button data-act="codeblock" title="Code block">{ }</button>
-    <button data-act="table" title="Table">▦</button>
-    <button data-act="image" title="Insert image (or paste / drop one)">🖼</button>
-    <input id="imgfile" type="file" accept="image/*" hidden>
-    <span class="sep"></span>
-    <button id="download" title="Download this note"></button>
-    <span class="right">
-      <button data-view="edit" title="Editor only">Edit</button>
-      <button data-view="split" title="Editor and preview">Split</button>
-      <button data-view="preview" title="Preview only">Preview</button>
-      <button id="focus" title="Focus mode: hide sidebar (Ctrl+.)">⛶</button>
-    </span>
-  </div>
-  <div class="panes">
-    <textarea id="editor" aria-label="Note text" placeholder="# Title&#10;&#10;Write markdown here. Add #tags anywhere."></textarea>
-    <div id="split" role="separator" aria-orientation="vertical" aria-label="Resize editor and preview" aria-valuemin="15" aria-valuemax="85" tabindex="0" title="Drag to resize, double-click to reset"></div>
-    <article id="preview" aria-label="Preview"></article>
-  </div>
-  <div id="status" aria-live="polite"></div>
-</main>
-<script type="module" src="./src/main.ts"></script>
-</body>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Markdown Notes</title>
+    <meta name="theme-color" content="#1f2328" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="icon.svg" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+  </head>
+  <body>
+    <aside>
+      <button id="new" title="Alt+N">+ New note</button>
+      <input id="search" type="search" placeholder="Search…  (Ctrl+K)" aria-label="Search notes" />
+      <div id="tags" aria-label="Filter by tag"></div>
+      <ul id="list"></ul>
+      <div class="foot">
+        <button id="theme"></button>
+        <button id="export" popovertarget="backup-menu" title="Download all notes">Backup ▾</button>
+        <button id="import" title="Import notes: backups, .md, .txt, code and other text files">Import</button>
+        <input id="file" type="file" multiple hidden />
+        <div id="backup-menu" popover>
+          <button data-backup="json">JSON <small>full backup, keeps images and pins</small></button>
+          <button data-backup="txt">Text .txt <small>plain, easy to read</small></button>
+          <button data-backup="md">Markdown .md <small>images included</small></button>
+        </div>
+      </div>
+    </aside>
+    <main>
+      <div id="toolbar" role="toolbar" aria-label="Formatting">
+        <select id="type" aria-label="Note format" title="Note format"></select>
+        <select id="lang" aria-label="Code language" title="Code language"></select>
+        <span class="sep"></span>
+        <button data-act="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        <button data-act="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+        <button data-act="strike" title="Strikethrough"><s>S</s></button>
+        <button data-act="h" title="Heading">H</button>
+        <span class="sep md-only"></span>
+        <button data-act="ul" title="Bullet list">•</button>
+        <button data-act="ol" title="Numbered list">1.</button>
+        <button data-act="task" title="Task list">☐</button>
+        <button data-act="quote" title="Quote">❝</button>
+        <span class="sep md-only"></span>
+        <button data-act="link" title="Link">🔗</button>
+        <button data-act="code" title="Inline code">&lt;/&gt;</button>
+        <button data-act="codeblock" title="Code block">{ }</button>
+        <button data-act="table" title="Table">▦</button>
+        <button data-act="image" title="Insert image (or paste / drop one)">🖼</button>
+        <input id="imgfile" type="file" accept="image/*" hidden />
+        <span class="sep"></span>
+        <button id="download" title="Download this note"></button>
+        <span class="right">
+          <button data-view="edit" title="Editor only">Edit</button>
+          <button data-view="split" title="Editor and preview">Split</button>
+          <button data-view="preview" title="Preview only">Preview</button>
+          <button id="focus" title="Focus mode: hide sidebar (Ctrl+.)">⛶</button>
+        </span>
+      </div>
+      <div class="panes">
+        <textarea
+          id="editor"
+          aria-label="Note text"
+          placeholder="# Title&#10;&#10;Write markdown here. Add #tags anywhere."
+        ></textarea>
+        <div
+          id="split"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Resize editor and preview"
+          aria-valuemin="15"
+          aria-valuemax="85"
+          tabindex="0"
+          title="Drag to resize, double-click to reset"
+        ></div>
+        <article id="preview" aria-label="Preview"></article>
+      </div>
+      <div id="status" aria-live="polite"></div>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
 </html>

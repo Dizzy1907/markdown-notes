@@ -10,8 +10,12 @@ export const acceptList = (): string =>
   ['text/*', ...[...Object.keys(EXT_TYPE), ...Object.keys(CODE)].map((x) => '.' + x)].join(',');
 
 export function fileToNotes(name: string, text: string): Array<Pick<Note, 'text' | 'type' | 'lang' | 'name'>> {
-  if (text.includes('=== NOTE BREAK ===')) // one of our own .txt/.md backups
-    return text.split(/\n*=== NOTE BREAK ===\n*/).filter((t) => t.trim()).map((t) => ({ text: t }));
+  if (text.includes('=== NOTE BREAK ==='))
+    // one of our own .txt/.md backups
+    return text
+      .split(/\n*=== NOTE BREAK ===\n*/)
+      .filter((t) => t.trim())
+      .map((t) => ({ text: t }));
   const ext = name.includes('.') ? name.split('.').pop()!.toLowerCase() : '';
   const type = EXT_TYPE[ext] || 'code';
   if (type === 'md' || type === 'txt') return [{ text, type }];
@@ -58,9 +62,14 @@ export function mergeBackup(notes: Note[], images: Images, backup: { notes: Note
   return count;
 }
 
-export function buildBackup(kind: 'json' | 'txt' | 'md', notes: Note[], images: Images): { content: string; mime: string } {
+export function buildBackup(
+  kind: 'json' | 'txt' | 'md',
+  notes: Note[],
+  images: Images,
+): { content: string; mime: string } {
   if (kind === 'json') return { content: JSON.stringify({ notes, images }, null, 2), mime: 'application/json' };
-  if (kind === 'md') return { content: notes.map((n) => toMarkdown(n, images)).join(NOTE_BREAK), mime: 'text/markdown' };
+  if (kind === 'md')
+    return { content: notes.map((n) => toMarkdown(n, images)).join(NOTE_BREAK), mime: 'text/markdown' };
   return {
     content: notes.map((n) => n.text.replace(/!\[([^\]]*)\]\(img:\w+\)/g, '[image: $1]')).join(NOTE_BREAK),
     mime: 'text/plain',

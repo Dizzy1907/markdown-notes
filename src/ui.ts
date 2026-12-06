@@ -9,7 +9,9 @@ import { $, state } from './state';
 // --- view modes
 export function setView(v: string): void {
   document.querySelector('main')!.dataset.view = v;
-  document.querySelectorAll<HTMLElement>('[data-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+  document
+    .querySelectorAll<HTMLElement>('[data-view]')
+    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
   localStorage.setItem(KEYS.view, v);
 }
 

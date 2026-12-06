@@ -13,7 +13,7 @@ function precacheList(): Plugin {
       const token = "/*__PRECACHE__*/['./']";
       if (!src.includes(token)) throw new Error('precacheList: token missing in sw.js');
       const names = [...Object.keys(bundle), 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png'];
-      const list = ['./', ...new Set(names)].filter(n => n !== 'sw.js');
+      const list = ['./', ...new Set(names)].filter((n) => n !== 'sw.js');
       writeFileSync(file, src.replace(token, JSON.stringify(list)));
     },
   };
