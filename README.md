@@ -51,12 +51,12 @@ Pure logic is unit-tested (`tests/`); the DOM layer is thin.
 
 ## Getting started
 
-Requires Node 22.
+Requires Node 22.12 or newer.
 
 ```sh
 npm install
 npm run dev      # dev server
-npm run check    # typecheck + lint + tests
+npm run check    # typecheck + lint + tests + format check
 npm run build    # production build in dist/
 ```
 
@@ -73,7 +73,7 @@ Also: `npm test`, `npm run lint`, `npm run typecheck`, `npm run format`, `npm ru
 
 ## Privacy
 
-Notes live only in your browser's localStorage. Notes are stored only in your browser; there is no server.
+Notes are stored only in your browser (localStorage); there is no server.
 
 ## History
 
