@@ -19,7 +19,7 @@ A fast, offline-capable notes app for the browser: write on the left, see it ren
 - Pin notes, tick task boxes right in the preview
 - Paste or drop images into a note (downscaled to save space)
 - Edit / Split / Preview views, focus mode, synced scrolling
-- Export a note as `.md`; back up everything as `.json`, `.txt` or `.md`
+- Download a note in its own format (`.md`, `.py`, `.csv`, ...); back up everything as `.json`, `.txt` or `.md`
 - Import backups and text files (code, CSV, logs, config); each file gets the matching format
 - Installable PWA that works offline
 
@@ -73,7 +73,7 @@ Also: `npm test`, `npm run lint`, `npm run typecheck`, `npm run format`, `npm ru
 
 ## Privacy
 
-Notes live only in your browser's localStorage. Nothing is sent anywhere.
+Notes live only in your browser's localStorage. Notes are stored only in your browser; there is no server.
 
 ## History
 

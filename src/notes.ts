@@ -14,7 +14,7 @@ export const WELCOME: string =
   '# Welcome\n\nWrite **markdown** on the left. #start\n\n- [x] Notes save in your browser\n- [ ] Add `#tags` anywhere, filter them in the sidebar\n- [ ] Press **Ctrl+K** to search, **Alt+N** for a new note\n- [ ] Switch a note to plain text, code, HTML or CSV with the menu at top left\n\n```js\nconsole.log("code gets colors");\n```\n\n> Use **Backup** often. Clearing browser data deletes notes.';
 
 // old notes have no type: markdown
-export const typeOf = (n: Note): NoteType => (n.type && n.type in FORMATS ? n.type : 'md');
+export const typeOf = (n: Note): NoteType => (n.type && Object.hasOwn(FORMATS, n.type) ? n.type : 'md');
 
 export const title = (n: Note): string =>
   n.name ||

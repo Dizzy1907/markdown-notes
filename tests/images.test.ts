@@ -7,6 +7,9 @@ describe('images', () => {
     expect(withImages('![a](img:k1)', { k1: png })).toBe(`![a](${png})`);
     expect(withImages('![a](img:zz)', { k1: png })).toBe('![a](img:zz)');
   });
+  it('withImages ignores prototype keys', () => {
+    expect(withImages('![a](img:constructor)', {})).toBe('![a](img:constructor)');
+  });
   it('unusedImageIds', () => {
     expect(unusedImageIds([{ id: 1, text: 'img:k1', updated: 0 }], { k1: png, k2: png })).toEqual(['k2']);
   });

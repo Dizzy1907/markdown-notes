@@ -2,7 +2,7 @@ import type { Images, Note } from './types';
 
 // notes reference images as ![](img:id); swap in the real data URL for preview and .md export
 export const withImages = (text: string, images: Images): string =>
-  text.replace(/\]\(img:(\w+)\)/g, (m, id: string) => (images[id] ? `](${images[id]})` : m));
+  text.replace(/\]\(img:(\w+)\)/g, (m, id: string) => (Object.hasOwn(images, id) ? `](${images[id]})` : m));
 
 // ids no note references anymore
 export const unusedImageIds = (notes: Note[], images: Images): string[] => {

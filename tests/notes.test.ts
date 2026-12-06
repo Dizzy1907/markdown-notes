@@ -9,6 +9,7 @@ describe('notes', () => {
     expect(typeOf(n())).toBe('md');
     expect(typeOf(n({ type: 'bogus' as never }))).toBe('md');
     expect(typeOf(n({ type: 'csv' }))).toBe('csv');
+    expect(typeOf(n({ type: 'constructor' as never }))).toBe('md');
   });
   it('title', () => {
     expect(title(n({ text: '## Hello\nbody' }))).toBe('Hello');

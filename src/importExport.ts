@@ -1,7 +1,7 @@
 import { CODE, EXT_TYPE, toMarkdown } from './formats';
 import { isSafeImage } from './images';
-import { FORMATS, uid } from './notes';
-import type { Images, Note, NoteType } from './types';
+import { typeOf, uid } from './notes';
+import type { Images, Note } from './types';
 
 // .txt/.md backups put this between notes; import splits on it
 export const NOTE_BREAK = '\n\n=== NOTE BREAK ===\n\n';
@@ -43,7 +43,7 @@ export function mergeBackup(notes: Note[], images: Images, backup: { notes: Note
       text: n.text,
       updated: Number(n.updated) || Date.now(),
       pinned: !!n.pinned,
-      type: n.type && n.type in FORMATS ? n.type : ('md' as NoteType),
+      type: typeOf(n),
       lang: typeof n.lang === 'string' ? n.lang : '',
       name: typeof n.name === 'string' ? n.name : '',
     };

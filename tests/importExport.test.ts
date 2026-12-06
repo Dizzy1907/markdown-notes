@@ -38,6 +38,17 @@ describe('importExport', () => {
     expect(mergeBackup(notes, {}, bk({ id: 'b', updated: 1, type: 'bogus', lang: 3 }))).toBe(1);
     expect(notes[1]).toMatchObject({ id: 'b', type: 'md', lang: '', name: '', pinned: false });
   });
+  it('mergeBackup sanitizes prototype-key types', () => {
+    const notes: Note[] = [];
+    mergeBackup(notes, {}, parseBackup('[{"text":"x","type":"toString"}]')!);
+    expect(notes[0]?.type).toBe('md');
+  });
+  it('mergeBackup replaces a newer copy with the same numeric id', () => {
+    const notes = [n({ id: 1733500000000, text: 'old', updated: 1 })];
+    const backup = parseBackup(JSON.stringify([{ id: 1733500000000, text: 'new', updated: 2 }]))!;
+    expect(mergeBackup(notes, {}, backup)).toBe(1);
+    expect(notes[0]?.text).toBe('new');
+  });
   it('buildBackup', () => {
     const notes = [n({ text: 'x ![pic](img:k)' }), n({ id: 'b', text: 'y' })];
     expect(buildBackup('txt', notes, { k: png })).toEqual({ content: 'x [image: pic]' + NOTE_BREAK + 'y', mime: 'text/plain' });
